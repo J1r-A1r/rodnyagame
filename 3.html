@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Родня́. Моя́ больша́я и дру́жная семья́ — 3 класс</title>
+    <!-- Подключаем Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Подключаем дружелюбный округлый шрифт Nunito с отличной поддержкой кириллицы и знаков ударения -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Базовые стили и шрифт */
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #fff1eb 0%, #ace0f9 50%, #fef9c3 100%);
+            min-height: 100vh;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+
+        /* Объёмные игровые кнопки */
+        .btn-3d {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.14), 0 8px 14px rgba(0, 0, 0, 0.08);
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.14), 0 4px 6px rgba(0, 0, 0, 0.08);
+        }
+        .btn-3d:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        /* Плавные анимации */
+        @keyframes bounce-soft {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-7px); }
+        }
+        .animate-bounce-soft {
+            animation: bounce-soft 2.5s infinite ease-in-out;
+        }
+
+        @keyframes pop-in {
+            0% { transform: scale(0.82); opacity: 0; }
+            70% { transform: scale(1.04); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: pop-in 0.32s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-7px); }
+            40%, 80% { transform: translateX(7px); }
+        }
+        .animate-shake {
+            animation: shake 0.38s ease-in-out;
+        }
+
+        /* Холст для праздничного салюта */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col justify-between">
+
+    <!-- Холст для салюта -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Верхняя шапка и навигация по 5 режимам -->
+    <header class="w-full max-w-6xl mx-auto px-3 pt-3 sm:px-6 sm:pt-5">
+        <div class="bg-white/95 backdrop-blur-md rounded-3xl p-3 sm:p-4 shadow-lg border-2 border-white flex flex-wrap items-center justify-between gap-3">
+            <!-- Логотип и название темы учебника -->
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-rose-500 via-amber-500 to-emerald-500 text-white flex items-center justify-center text-3xl sm:text-4xl shadow-md shrink-0">
+                    👨‍👩‍👧‍👦
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-pink-100 text-pink-700 text-[11px] sm:text-xs font-black px-2.5 py-0.5 rounded-full uppercase">Те́ма 3 • 3 класс</span>
+                        <span class="hidden sm:inline-block bg-amber-100 text-amber-800 text-xs font-extrabold px-2.5 py-0.5 rounded-full">Стр. 70–78</span>
+                    </div>
+                    <h1 class="text-lg sm:text-2xl font-black text-slate-800 leading-tight mt-0.5">Родня́. Моя́ больша́я и дру́жная семья́</h1>
+                </div>
+            </div>
+
+            <!-- Счётчик звёздочек и управление звуком -->
+            <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+                <!-- Выбор голоса (если в браузере доступно несколько русских голосов) -->
+                <div id="voice-selector-wrapper" class="hidden items-center bg-sky-50 border-2 border-sky-200 px-2.5 py-1.5 rounded-2xl">
+                    <span class="text-base mr-1" title="Вы́бор го́лоса">🎙️</span>
+                    <select id="voice-select" onchange="onVoiceChange()" aria-label="Выбор голоса озвучки"
+                        class="bg-transparent text-xs font-extrabold text-sky-800 focus:outline-none max-w-[115px] truncate cursor-pointer">
+                    </select>
+                </div>
+
+                <!-- Счётчик звёзд -->
+                <div class="flex items-center gap-1.5 bg-amber-100 border-2 border-amber-300 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-2xl shadow-inner">
+                    <span class="text-2xl">⭐</span>
+                    <span id="star-count" class="text-xl sm:text-2xl font-black text-amber-600">0</span>
+                </div>
+
+                <!-- Повтор последней фразы -->
+                <button id="repeat-btn" onclick="repeatLastSpeech()" title="Повтори́ть фра́зу"
+                    class="btn-3d w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-sky-400 hover:bg-sky-500 text-white flex items-center justify-center text-xl border-2 border-sky-500">
+                    🔁
+                </button>
+
+                <!-- Кнопка вкл/выкл звука -->
+                <button id="sound-toggle-btn" onclick="toggleSound()" title="Включи́ть и́ли вы́ключить звук"
+                    class="btn-3d w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-emerald-400 hover:bg-emerald-500 text-white flex items-center justify-center text-xl border-2 border-emerald-500">
+                    🔊
+                </button>
+            </div>
+        </div>
+
+        <!-- Навигация: 5 игровых режимов -->
+        <nav class="mt-3 sm:mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-2.5">
+            <button onclick="switchMode(1)" id="tab-1"
+                class="mode-tab btn-3d rounded-2xl p-2.5 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 border-2 transition-colors">
+                <span class="text-lg">📖</span>
+                <span>1. Семе́йный слова́рик</span>
+            </button>
+            <button onclick="switchMode(2)" id="tab-2"
+                class="mode-tab btn-3d rounded-2xl p-2.5 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 border-2 transition-colors">
+                <span class="text-lg">❓</span>
+                <span>2. Кто кому́ кто?</span>
+            </button>
+            <button onclick="switchMode(3)" id="tab-3"
+                class="mode-tab btn-3d rounded-2xl p-2.5 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 border-2 transition-colors">
+                <span class="text-lg">🧩</span>
+                <span>3. На́йди па́ру</span>
+            </button>
+            <button onclick="switchMode(4)" id="tab-4"
+                class="mode-tab btn-3d rounded-2xl p-2.5 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 border-2 transition-colors">
+                <span class="text-lg">🏠</span>
+                <span>4. Он, она́ и́ли они́?</span>
+            </button>
+            <button onclick="switchMode(5)" id="tab-5"
+                class="mode-tab btn-3d rounded-2xl p-2.5 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 border-2 col-span-2 sm:col-span-1 transition-colors">
+                <span class="text-lg">🎯</span>
+                <span>5. Собери́ и распредели́</span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- Основное игровое окно -->
+    <main class="w-full max-w-6xl mx-auto px-3 py-4 sm:px-6 flex-grow flex flex-col">
+        <div id="game-container" class="bg-white/95 backdrop-blur-md rounded-3xl p-4 sm:p-7 shadow-xl border-4 border-white flex-grow flex flex-col justify-between relative overflow-hidden">
+            <!-- Контент каждого режима рендерится динамически -->
+        </div>
+    </main>
+
+    <!-- Модальное окно победы в раунде -->
+    <div id="victory-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full text-center shadow-2xl border-4 border-amber-300 animate-pop">
+            <div class="text-6xl sm:text-7xl mb-3 animate-bounce-soft">🏆</div>
+            <h2 id="victory-title" class="text-2xl sm:text-3xl font-black text-slate-800 mb-2">Молоде́ц!</h2>
+            <p id="victory-text" class="text-base sm:text-lg font-bold text-slate-600 mb-5">Ты отли́чно спра́вился с зада́нием!</p>
+            
+            <div class="bg-amber-50 rounded-2xl p-4 mb-6 border-2 border-amber-200 flex items-center justify-center gap-3">
+                <span class="text-3xl">⭐</span>
+                <span id="victory-stars" class="text-xl font-black text-amber-600">+5 звёздочек!</span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button onclick="restartCurrentMode()"
+                    class="btn-3d flex-1 py-3 px-4 rounded-2xl bg-sky-400 hover:bg-sky-500 text-white font-extrabold text-base sm:text-lg border-2 border-sky-500">
+                    🔄 Ещё раз
+                </button>
+                <button onclick="nextMode()"
+                    class="btn-3d flex-1 py-3 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-base sm:text-lg border-2 border-emerald-600">
+                    Да́льше ➡️
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Всплывающее уведомление -->
+    <div id="toast-message" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-4 w-max max-w-[92vw]">
+        <div id="toast-inner" class="px-5 py-3 rounded-2xl font-extrabold text-white text-sm sm:text-base shadow-xl flex items-center gap-2 text-center">
+        </div>
+    </div>
+
+    <!-- Подвал -->
+    <footer class="text-center py-3 text-xs sm:text-sm font-bold text-slate-600 px-3">
+        Нажима́й на ка́рточки, что́бы слу́шать произноше́ние • Использу́й подска́зку 🇦🇲 при затрудне́нии
+    </footer>
+
+    <script>
+        /* =========================================================================
+           1. УЧЕБНЫЕ ДАННЫЕ ПО СТРАНИЦАМ 70–78 (С УДАРЕНИЯМИ И АРМЯНСКИМИ ПОДСКАЗКАМИ)
+           ========================================================================= */
+
+        // Режим 1: Семейный словарик (3 категории из учебника)
+        const DICTIONARY_CATEGORIES = {
+            close: {
+                title: 'Бли́зкая семья́ (Стр. 70–72)',
+                badgeColor: 'bg-rose-100 text-rose-700',
+                items: [
+                    { word: 'оте́ц (па́па)', emoji: '👨', affectionate: 'па́почка, папу́ля', hy: 'հայր (հայրիկ)', color: 'from-sky-50 to-blue-100 border-blue-200' },
+                    { word: 'мать (ма́ма)', emoji: '👩', affectionate: 'ма́мочка, маму́ля', hy: 'մայր (մայրիկ)', color: 'from-rose-50 to-pink-100 border-pink-200' },
+                    { word: 'ста́рший брат', emoji: '👦', affectionate: 'бра́тик, брати́шка', hy: 'ավագ եղբայր', color: 'from-amber-50 to-yellow-100 border-amber-200' },
+                    { word: 'мла́дший брат', emoji: '🧒', affectionate: 'бра́тик, брати́шка', hy: 'կրտսեր եղբայր', color: 'from-orange-50 to-amber-100 border-orange-200' },
+                    { word: 'де́душка', emoji: '👴', affectionate: 'деду́ля', hy: 'պապիկ', color: 'from-teal-50 to-emerald-100 border-teal-200' },
+                    { word: 'ба́бушка', emoji: '👵', affectionate: 'бабу́ля', hy: 'տատիկ', color: 'from-purple-50 to-violet-100 border-purple-200' },
+                    { word: 'ста́ршая сестра́', emoji: '👧', affectionate: 'сестрёнка, сестри́чка', hy: 'ավագ քույր', color: 'from-pink-50 to-fuchsia-100 border-pink-200' },
+                    { word: 'мла́дшая сестра́', emoji: '👧🏻', affectionate: 'сестрёнка, сестри́чка', hy: 'կրտսեր քույր', color: 'from-indigo-50 to-blue-100 border-indigo-200' },
+                    { word: 'муж и жена́', emoji: '💑', affectionate: 'супру́ги', hy: 'ամուսին և կին', color: 'from-red-50 to-rose-100 border-red-200' },
+                    { word: 'роди́тели и де́ти', emoji: '👨‍👩‍👧‍👦', affectionate: 'ма́ма, па́па и ребя́та', hy: 'ծնողներ և երեխաներ', color: 'from-emerald-50 to-green-100 border-emerald-200' },
+                    { word: 'сын', emoji: '👦🏻', affectionate: 'сыно́к, сыно́чек', hy: 'որդի (տղա)', color: 'from-cyan-50 to-sky-100 border-cyan-200' },
+                    { word: 'дочь', emoji: '👧🏼', affectionate: 'до́чка, до́ченька', hy: 'դուստր (աղջիկ)', color: 'from-rose-50 to-orange-100 border-rose-200' },
+                    { word: 'внук', emoji: '🧒🏼', affectionate: 'внучо́к', hy: 'թոռնիկ (տղա)', color: 'from-lime-50 to-green-100 border-lime-200' },
+                    { word: 'вну́чка', emoji: '👧🏽', affectionate: 'вну́ченька', hy: 'թոռնիկ (աղջիկ)', color: 'from-violet-50 to-purple-100 border-violet-200' }
+                ]
+            },
+            relatives: {
+                title: 'Я и моя́ родня́ (Стр. 74)',
+                badgeColor: 'bg-purple-100 text-purple-700',
+                items: [
+                    { word: 'дя́дя', emoji: '🧔', affectionate: 'дя́дюшка', hy: 'հորեղբայր / քեռի', color: 'from-emerald-50 to-teal-100 border-emerald-200' },
+                    { word: 'тётя', emoji: '👩‍🦱', affectionate: 'тётушка', hy: 'հորաքույր / մորաքույր', color: 'from-rose-50 to-pink-100 border-rose-200' },
+                    { word: 'двою́родный брат', emoji: '👦🏽', affectionate: 'бра́тик', hy: 'զարմիկ (հորեղբոր/քեռու տղա)', color: 'from-blue-50 to-indigo-100 border-blue-200' },
+                    { word: 'двою́родная сестра́', emoji: '👧🏻', affectionate: 'сестрёнка', hy: 'զարմուհի (հորեղբոր/քեռու աղջիկ)', color: 'from-amber-50 to-orange-100 border-amber-200' },
+                    { word: 'племя́нник', emoji: '🧒🏽', affectionate: 'племя́нничек', hy: 'եղբորորդի / քրոջորդի', color: 'from-cyan-50 to-sky-100 border-cyan-200' },
+                    { word: 'племя́нница', emoji: '👧🏾', affectionate: 'племя́шка', hy: 'եղբոր աղջիկ / քրոջ աղջիկ', color: 'from-fuchsia-50 to-pink-100 border-fuchsia-200' }
+                ]
+            },
+            adults_kids: {
+                title: 'Взро́слые и де́ти (Стр. 77)',
+                badgeColor: 'bg-amber-100 text-amber-800',
+                items: [
+                    { word: 'мужчи́на', emoji: '👨🏻', affectionate: 'взро́слый челове́к (он)', hy: 'տղամարդ', color: 'from-slate-50 to-blue-100 border-slate-300' },
+                    { word: 'же́нщина', emoji: '👩🏻', affectionate: 'взро́слый челове́к (она́)', hy: 'կին', color: 'from-pink-50 to-rose-100 border-pink-300' },
+                    { word: 'ребёнок', emoji: '🧸', affectionate: 'малы́ш (мн. ч. — де́ти)', hy: 'երեխա', color: 'from-yellow-50 to-amber-100 border-yellow-300' },
+                    { word: 'взро́слые', emoji: '👨‍👩‍👵👴', affectionate: 'ма́ма, па́па, ба́бушка, де́душка', hy: 'մեծահասակներ', color: 'from-indigo-50 to-purple-100 border-indigo-200' },
+                    { word: 'де́ти', emoji: '👧👦', affectionate: 'ребя́та, детвора́', hy: 'երեխաներ', color: 'from-green-50 to-emerald-100 border-green-200' }
+                ]
+            }
+        };
+
+        // Режим 2: Загадки о родне (Вопросы по стр. 71, 72, 74, 77)
+        const QUIZ_QUESTIONS = [
+            {
+                emoji: '👩‍🦱',
+                question: 'У па́пы есть сестра́. Кто она́ тебе́?',
+                hyHint: 'Հայրիկի քույրը քեզ ո՞վ է։',
+                options: ['тётя', 'ба́бушка', 'племя́нница', 'ма́ма'],
+                correct: 'тётя',
+                explanation: 'Сестра́ па́пы и́ли ма́мы — э́то тётя!'
+            },
+            {
+                emoji: '👦👧',
+                question: 'У ма́миной сестры́ есть де́ти: сын и дочь. Кто они́ тебе́?',
+                hyHint: 'Մայրիկի քրոջ երեխաները քեզ ովքե՞ր են։',
+                options: [
+                    'двою́родный брат и двою́родная сестра́',
+                    'племя́нник и племя́нница',
+                    'внук и вну́чка',
+                    'муж и жена́'
+                ],
+                correct: 'двою́родный брат и двою́родная сестра́',
+                explanation: 'Де́ти тёти и́ли дя́ди — э́то двою́родный брат и двою́родная сестра́!'
+            },
+            {
+                emoji: '👨‍👩',
+                question: 'Зако́нчи предложе́ние из уче́бника: «Ма́ма и па́па — на́ши ...»',
+                hyHint: 'Մայրիկն ու հայրիկը մեր ... են։',
+                options: ['роди́тели', 'де́ти', 'вну́ки', 'сосе́ди'],
+                correct: 'роди́тели',
+                explanation: 'Прави́льно! Ма́ма и па́па — на́ши роди́тели!'
+            },
+            {
+                emoji: '🧒👧',
+                question: 'Сын и дочь для ма́мы и па́пы — э́то ...',
+                hyHint: 'Որդին և դուստրը ծնողների համար ... են։',
+                options: ['де́ти', 'взро́слые', 'роди́тели', 'дя́дя и тётя'],
+                correct: 'де́ти',
+                explanation: 'Верно! Сын и дочь — э́то де́ти!'
+            },
+            {
+                emoji: '👴👵',
+                question: 'Кто ты для де́душки и ба́бушки?',
+                hyHint: 'Ո՞վ ես դու պապիկի և տատիկի համար։',
+                options: ['внук и́ли вну́чка', 'сын и́ли дочь', 'дя́дя и́ли тётя', 'роди́тель'],
+                correct: 'внук и́ли вну́чка',
+                explanation: 'Ма́льчик — внук, а де́вочка — вну́чка!'
+            },
+            {
+                emoji: '🧔👩‍🦱',
+                question: 'Кто ты для свои́х дя́ди и тёти?',
+                hyHint: 'Ո՞վ ես դու քո հորեղբոր/քեռու և հորաքրոջ/մորաքրոջ համար։',
+                options: ['племя́нник и́ли племя́нница', 'внук и́ли вну́чка', 'брат и́ли сестра́', 'сын и́ли дочь'],
+                correct: 'племя́нник и́ли племя́нница',
+                explanation: 'Отли́чно! Для дя́ди и тёти ты племя́нник и́ли племя́нница!'
+            },
+            {
+                emoji: '🔍',
+                question: 'На́йди ли́шнее сло́во: Па́па, ба́бушка, друг, сестра́, де́душка.',
+                hyHint: 'Գտի՛ր ավելորդ բառը (որը ազգական չէ)։',
+                options: ['друг', 'ба́бушка', 'сестра́', 'де́душка'],
+                correct: 'друг',
+                explanation: 'Сло́во «друг» ли́шнее, потому́ что остальны́е слова́ — э́то родня́!'
+            },
+            {
+                emoji: '📚🇦🇲',
+                question: 'Ско́лько дете́й бы́ло у велича́йшего армя́нского писа́теля Оване́са Туманя́на? (Стр. 72)',
+                hyHint: 'Քանի՞ երեխա ուներ հայ մեծանուն գրող Հովհաննես Թումանյանը։',
+                options: [
+                    '10 дете́й (четы́ре сы́на и шесть дочере́й)',
+                    '4 ребёнка (два сы́на и две до́чери)',
+                    '6 дете́й (три сы́на и три до́чери)',
+                    '2 ребёнка (сын и дочь)'
+                ],
+                correct: '10 дете́й (четы́ре сы́на и шесть дочере́й)',
+                explanation: 'У Оване́са Туманя́на бы́ло 10 дете́й: четы́ре сы́на и шесть дочере́й!'
+            }
+        ];
+
+        // Режим 3: Найди пару (Упражнение 7, стр. 72 + парные понятия)
+        const MATCH_PAIRS = [
+            { id: 1, left: 'ма́ма', leftEmoji: '👩', right: 'па́па', rightEmoji: '👨' },
+            { id: 2, left: 'жена́', leftEmoji: '👰', right: 'муж', rightEmoji: '🤵' },
+            { id: 3, left: 'сестра́', leftEmoji: '👧', right: 'брат', rightEmoji: '👦' },
+            { id: 4, left: 'ба́бушка', leftEmoji: '👵', right: 'де́душка', rightEmoji: '👴' },
+            { id: 5, left: 'дочь', leftEmoji: '👧🏻', right: 'сын', rightEmoji: '👦🏻' },
+            { id: 6, left: 'вну́чка', leftEmoji: '👧🏽', right: 'внук', rightEmoji: '🧒🏼' },
+            { id: 7, left: 'тётя', leftEmoji: '👩‍🦱', right: 'дя́дя', rightEmoji: '🧔' },
+            { id: 8, left: 'племя́нница', leftEmoji: '👧🏾', right: 'племя́нник', rightEmoji: '🧒🏽' },
+            { id: 9, left: 'же́нщина', leftEmoji: '👩🏻', right: 'мужчи́на', rightEmoji: '👨🏻' },
+            { id: 10, left: 'роди́тели', leftEmoji: '👨‍👩', right: 'де́ти', rightEmoji: '👧👦' }
+        ];
+
+        // Режим 4: Он, она или они? (Упражнения 14-15, стр. 78, включая исключения на -а!)
+        const GENDER_WORDS = [
+            // ОН (мужской род)
+            { word: 'сын', emoji: '👦🏻', category: 'он', isException: false, note: 'Сын — э́то он (мужско́й род).' },
+            { word: 'брат', emoji: '👦', category: 'он', isException: false, note: 'Брат — э́то он (мужско́й род).' },
+            { word: 'внук', emoji: '🧒🏼', category: 'он', isException: false, note: 'Внук — э́то он (мужско́й род).' },
+            { word: 'кот', emoji: '🐱', category: 'он', isException: false, note: 'Кот — э́то он (мужско́й род).' },
+            { word: 'па́па', emoji: '👨', category: 'он', isException: true, note: 'Обрати́ внима́ние! Сло́во «па́па» ока́нчивается на -а, но э́то ОН!' },
+            { word: 'де́душка', emoji: '👴', category: 'он', isException: true, note: 'Запо́мни! Сло́во «де́душка» ока́нчивается на -а, но э́то ОН!' },
+            { word: 'дя́дя', emoji: '🧔', category: 'он', isException: true, note: 'Обрати́ внима́ние! Сло́во «дя́дя» ока́нчивается на -я, но э́то ОН!' },
+            // ОНА (женский род)
+            { word: 'ма́ма', emoji: '👩', category: 'она', isException: false, note: 'Ма́ма — э́то она́ (же́нский род).' },
+            { word: 'сестра́', emoji: '👧', category: 'она', isException: false, note: 'Сестра́ — э́то она́ (же́нский род).' },
+            { word: 'ба́бушка', emoji: '👵', category: 'она', isException: false, note: 'Ба́бушка — э́то она́ (же́нский род).' },
+            { word: 'вну́чка', emoji: '👧🏽', category: 'она', isException: false, note: 'Вну́чка — э́то она́ (же́нский род).' },
+            { word: 'тётя', emoji: '👩‍🦱', category: 'она', isException: false, note: 'Тётя — э́то она́ (же́нский род).' },
+            { word: 'мать', emoji: '👩🏻', category: 'она', isException: false, note: 'Мать — э́то она́ (же́нский род).' },
+            { word: 'дочь', emoji: '👧🏼', category: 'она', isException: false, note: 'Дочь — э́то она́ (же́нский род).' },
+            { word: 'соба́ка', emoji: '🐕', category: 'она', isException: false, note: 'Соба́ка — э́то она́ (же́нский род).' },
+            // ОНИ (множественное число)
+            { word: 'роди́тели', emoji: '👨‍👩', category: 'они', isException: false, note: 'Роди́тели — их мно́го, э́то они́!' },
+            { word: 'де́ти', emoji: '👧👦', category: 'они', isException: false, note: 'Де́ти — их мно́го, э́то они́!' },
+            { word: 'вну́ки', emoji: '🧒👧', category: 'они', isException: false, note: 'Вну́ки — их мно́го, э́то они́!' },
+            { word: 'брат и сестра́', emoji: '👦👧', category: 'они', isException: false, note: 'Брат и сестра́ вдвоём — э́то они́!' },
+            { word: 'котёнок и щено́к', emoji: '🐱🐶', category: 'они', isException: false, note: 'Котёнок и щено́к вдвоём — э́то они́!' }
+        ];
+
+        // Режим 5: Раунд А (Взрослые и дети) + Раунд Б (Сборка фраз из учебника)
+        const ADULTS_KIDS_POOL = [
+            { word: 'де́душка', emoji: '👴', group: 'adults' },
+            { word: 'па́па', emoji: '👨', group: 'adults' },
+            { word: 'ма́ма', emoji: '👩', group: 'adults' },
+            { word: 'ба́бушка', emoji: '👵', group: 'adults' },
+            { word: 'дя́дя', emoji: '🧔', group: 'adults' },
+            { word: 'тётя', emoji: '👩‍🦱', group: 'adults' },
+            { word: 'мла́дший брат', emoji: '🧒', group: 'kids' },
+            { word: 'сестра́', emoji: '👧', group: 'kids' },
+            { word: 'внук', emoji: '🧒🏼', group: 'kids' },
+            { word: 'вну́чка', emoji: '👧🏽', group: 'kids' },
+            { word: 'ребёнок', emoji: '🧸', group: 'kids' }
+        ];
+
+        const SENTENCE_PUZZLES = [
+            {
+                title: 'Упражне́ние 11 (Стр. 77): Запиши́ по па́мяти!',
+                hyHint: 'Մայրիկը, հայրիկը, եղբայրս և ես՝ մեր համերաշխ ընտանիքը։',
+                fullText: 'Ма́ма, па́па, брат и я — на́ша дру́жная семья́!',
+                words: ['Ма́ма,', 'па́па,', 'брат', 'и', 'я —', 'на́ша', 'дру́жная', 'семья́!']
+            },
+            {
+                title: 'Упражне́ние 8 (Стр. 72): Скорогово́рка!',
+                hyHint: 'Մայրիկի պահարանիկի վրա աղջիկների նկարն է շրջանակի մեջ։',
+                fullText: 'На ту́мбочке у ма́мочки фо́то до́чек в ра́мочке.',
+                words: ['На', 'ту́мбочке', 'у', 'ма́мочки', 'фо́то', 'до́чек', 'в', 'ра́мочке.']
+            }
+        ];
+
+        /* =========================================================================
+           2. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+           ========================================================================= */
+        const state = {
+            currentMode: 1,
+            stars: 0,
+            soundEnabled: true,
+            lastSpokenText: 'Родня́. Моя́ больша́я и дру́жная семья́!',
+            availableRuVoices: [],
+            selectedVoiceURI: null,
+
+            // Режим 1: Словарик
+            dictCategory: 'close',
+            dictHeardWords: new Set(),
+            dictRevealedHy: new Set(),
+
+            // Режим 2: Викторина
+            quizQueue: [],
+            quizIndex: 0,
+            quizAnswered: false,
+            quizSelectedOption: null,
+            quizShowHy: false,
+
+            // Режим 3: Найди пару
+            matchBatchIndex: 0, // 0 = первые 5 пар, 1 = вторые 5 пар
+            matchLeftItems: [],
+            matchRightItems: [],
+            matchSelectedLeft: null,
+            matchSelectedRight: null,
+            matchSolvedIds: new Set(),
+
+            // Режим 4: Он, она или они?
+            genderQueue: [],
+            genderIndex: 0,
+            genderSolvedCount: 0,
+            genderLastNote: '',
+
+            // Режим 5: Взрослые и дети + Сборка предложений
+            mode5SubStage: 'A', // 'A' = сортировка Взрослые/Дети, 'B' = сборка предложений
+            akQueue: [],
+            akIndex: 0,
+            sentenceIndex: 0,
+            sentencePool: [],
+            sentenceBuilt: [],
+            sentenceCompleted: false
+        };
+
+        /* =========================================================================
+           3. ЗВУК И БОДРЫЙ ВЕСЁЛЫЙ ЖЕНСКИЙ ГОЛОС (Web Audio + Web Speech API)
+           ========================================================================= */
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // Убираем знаки ударения (combining acute accent \u0301) перед передачей в синтезатор речи,
+        // чтобы движок TTS не спотыкался на юникод-акцентах и читал плавно и естественно
+        function cleanTextForSpeech(text) {
+            return String(text)
+                .replace(/\u0301/g, '')
+                .replace(/[—–]/g, ', ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function scoreRussianVoice(voice) {
+            const name = (voice.name || '').toLowerCase();
+            let score = 0;
+
+            const maleMarkers = ['pavel', 'dmitry', 'maxim', 'yuri', 'alexander', 'ivan', 'nikolai', 'male', 'павел', 'дмитрий', 'максим', 'юрий'];
+            if (maleMarkers.some(m => name.includes(m))) return -100;
+
+            if (name.includes('svetlana') || name.includes('светлана')) score += 60;
+            if (name.includes('milena') || name.includes('милена')) score += 55;
+            if (name.includes('elena') || name.includes('елена')) score += 50;
+            if (name.includes('irina') || name.includes('ирина')) score += 48;
+            if (name.includes('katya') || name.includes('катя')) score += 45;
+            if (name.includes('google русский') || name.includes('google')) score += 42;
+            if (name.includes('natural') || name.includes('neural') || name.includes('online')) score += 20;
+            if (name.includes('female') || name.includes('woman')) score += 15;
+
+            return score;
+        }
+
+        function populateRussianVoices() {
+            if (!('speechSynthesis' in window)) return;
+            const allVoices = window.speechSynthesis.getVoices();
+            if (!allVoices || allVoices.length === 0) return;
+
+            const ruVoices = allVoices
+                .filter(v => (v.lang || '').toLowerCase().includes('ru'))
+                .sort((a, b) => scoreRussianVoice(b) - scoreRussianVoice(a));
+
+            state.availableRuVoices = ruVoices;
+
+            const wrapper = document.getElementById('voice-selector-wrapper');
+            const select = document.getElementById('voice-select');
+
+            if (ruVoices.length > 0) {
+                if (!state.selectedVoiceURI || !ruVoices.some(v => v.voiceURI === state.selectedVoiceURI)) {
+                    state.selectedVoiceURI = ruVoices[0].voiceURI;
+                }
+
+                if (select && wrapper) {
+                    select.innerHTML = ruVoices.map((v, idx) => {
+                        let cleanName = v.name
+                            .replace(/Microsoft\s+/i, '')
+                            .replace(/Online\s*\(Natural\)\s*-\s*/i, '')
+                            .replace(/Russian\s*\(Russia\)/i, '')
+                            .replace(/\(Russia\)/i, '')
+                            .trim();
+                        if (!cleanName) cleanName = `Го́лос ${idx + 1}`;
+                        const sel = v.voiceURI === state.selectedVoiceURI ? 'selected' : '';
+                        return `<option value="${v.voiceURI}" ${sel}>${cleanName}</option>`;
+                    }).join('');
+
+                    if (ruVoices.length > 1) {
+                        wrapper.classList.remove('hidden');
+                        wrapper.classList.add('flex');
+                    }
+                }
+            }
+        }
+
+        function onVoiceChange() {
+            const select = document.getElementById('voice-select');
+            if (!select) return;
+            state.selectedVoiceURI = select.value;
+            playPopSound();
+            speakText('Приве́т! У́чим слова́ о семье́!');
+        }
+
+        function speakText(text, rate = 0.98, pitch = 1.28) {
+            state.lastSpokenText = text;
+            if (!state.soundEnabled) return;
+            if (!('speechSynthesis' in window)) return;
+
+            try {
+                window.speechSynthesis.cancel();
+                if (state.availableRuVoices.length === 0) {
+                    populateRussianVoices();
+                }
+
+                const cleanText = cleanTextForSpeech(text);
+                if (!cleanText) return;
+
+                const utterance = new SpeechSynthesisUtterance(cleanText);
+                utterance.lang = 'ru-RU';
+                utterance.rate = rate;
+                // Лёгкая живая интонация для дружелюбного детского восприятия
+                utterance.pitch = Math.min(1.42, pitch + (Math.random() * 0.06 - 0.02));
+                utterance.volume = 1.0;
+
+                const chosen = state.availableRuVoices.find(v => v.voiceURI === state.selectedVoiceURI)
+                            || state.availableRuVoices[0];
+                if (chosen) utterance.voice = chosen;
+
+                window.speechSynthesis.speak(utterance);
+            } catch (err) {
+                console.warn('Ошибка синтеза речи:', err);
+            }
+        }
+
+        function repeatLastSpeech() {
+            initAudio();
+            playPopSound();
+            if (!state.soundEnabled) {
+                showToast('🔇 Сначала включи́ звук кно́пкой спра́ва!', 'warning');
+                return;
+            }
+            speakText(state.lastSpokenText);
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            const btn = document.getElementById('sound-toggle-btn');
+            if (state.soundEnabled) {
+                btn.textContent = '🔊';
+                btn.classList.remove('bg-slate-400', 'border-slate-500');
+                btn.classList.add('bg-emerald-400', 'border-emerald-500');
+                initAudio();
+                playPopSound();
+                speakText('Звук включён!');
+            } else {
+                btn.textContent = '🔇';
+                btn.classList.remove('bg-emerald-400', 'border-emerald-500');
+                btn.classList.add('bg-slate-400', 'border-slate-500');
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            }
+        }
+
+        if ('speechSynthesis' in window) {
+            populateRussianVoices();
+            window.speechSynthesis.onvoiceschanged = populateRussianVoices;
+        }
+
+        // Мелодичные звуковые эффекты Web Audio API
+        function playPopSound() {
+            if (!state.soundEnabled) return;
+            initAudio();
+            if (!audioCtx) return;
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(840, audioCtx.currentTime + 0.08);
+            gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.09);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.09);
+        }
+
+        function playSuccessSound() {
+            if (!state.soundEnabled) return;
+            initAudio();
+            if (!audioCtx) return;
+
+            const notes = [523.25, 659.25, 783.99, 1046.50];
+            notes.forEach((freq, idx) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                const startTime = audioCtx.currentTime + idx * 0.08;
+                osc.frequency.setValueAtTime(freq, startTime);
+                gain.gain.setValueAtTime(0.2, startTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.24);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(startTime);
+                osc.stop(startTime + 0.25);
+            });
+        }
+
+        function playGentleErrorSound() {
+            if (!state.soundEnabled) return;
+            initAudio();
+            if (!audioCtx) return;
+
+            const notes = [330, 261.63];
+            notes.forEach((freq, idx) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                const startTime = audioCtx.currentTime + idx * 0.13;
+                osc.frequency.setValueAtTime(freq, startTime);
+                gain.gain.setValueAtTime(0.16, startTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.22);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(startTime);
+                osc.stop(startTime + 0.23);
+            });
+        }
+
+        function playFanfareSound() {
+            if (!state.soundEnabled) return;
+            initAudio();
+            if (!audioCtx) return;
+
+            const melody = [
+                { f: 523.25, t: 0, d: 0.12 },
+                { f: 659.25, t: 0.13, d: 0.12 },
+                { f: 783.99, t: 0.26, d: 0.12 },
+                { f: 1046.50, t: 0.40, d: 0.34 },
+                { f: 783.99, t: 0.76, d: 0.14 },
+                { f: 1046.50, t: 0.92, d: 0.48 }
+            ];
+
+            melody.forEach(n => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                const st = audioCtx.currentTime + n.t;
+                osc.frequency.setValueAtTime(n.f, st);
+                gain.gain.setValueAtTime(0.24, st);
+                gain.gain.exponentialRampToValueAtTime(0.001, st + n.d);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(st);
+                osc.stop(st + n.d + 0.02);
+            });
+        }
+
+        /* =========================================================================
+           4. СИСТЕМА ЗВЁЗД, УВЕДОМЛЕНИЙ И САЛЮТА
+           ========================================================================= */
+        function addStars(amount) {
+            state.stars += amount;
+            const el = document.getElementById('star-count');
+            el.textContent = state.stars;
+            el.parentElement.classList.remove('animate-pop');
+            void el.parentElement.offsetWidth;
+            el.parentElement.classList.add('animate-pop');
+        }
+
+        let toastTimer = null;
+        function showToast(text, type = 'success') {
+            const toast = document.getElementById('toast-message');
+            const inner = document.getElementById('toast-inner');
+            inner.textContent = text;
+
+            const bgClass = type === 'success'
+                ? 'bg-emerald-500'
+                : type === 'info'
+                    ? 'bg-sky-500'
+                    : 'bg-amber-500';
+
+            inner.className = `px-5 py-3 rounded-2xl font-extrabold text-white text-sm sm:text-base shadow-xl flex items-center gap-2 ${bgClass}`;
+
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2600);
+        }
+
+        // Конфетти на Canvas
+        const confettiCanvas = document.getElementById('confetti-canvas');
+        const cCtx = confettiCanvas.getContext('2d');
+        let particles = [];
+        let confettiAnimId = null;
+
+        function resizeConfetti() {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeConfetti);
+        resizeConfetti();
+
+        function launchConfetti() {
+            particles = [];
+            const colors = ['#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'];
+            for (let i = 0; i < 140; i++) {
+                particles.push({
+                    x: Math.random() * confettiCanvas.width,
+                    y: Math.random() * confettiCanvas.height - confettiCanvas.height,
+                    w: Math.random() * 12 + 6,
+                    h: Math.random() * 8 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    vy: Math.random() * 4 + 3,
+                    vx: Math.random() * 4 - 2,
+                    angle: Math.random() * 360,
+                    vAngle: Math.random() * 10 - 5
+                });
+            }
+            if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+            animateConfetti();
+        }
+
+        function animateConfetti() {
+            cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            let active = false;
+            particles.forEach(p => {
+                p.y += p.vy;
+                p.x += p.vx;
+                p.angle += p.vAngle;
+                if (p.y < confettiCanvas.height + 20) active = true;
+
+                cCtx.save();
+                cCtx.translate(p.x, p.y);
+                cCtx.rotate((p.angle * Math.PI) / 180);
+                cCtx.fillStyle = p.color;
+                cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                cCtx.restore();
+            });
+
+            if (active) {
+                confettiAnimId = requestAnimationFrame(animateConfetti);
+            } else {
+                cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            }
+        }
+
+        function showVictoryModal(title, text, starsEarned) {
+            addStars(starsEarned);
+            playFanfareSound();
+            launchConfetti();
+            speakText(title + ' ' + text);
+
+            document.getElementById('victory-title').textContent = title;
+            document.getElementById('victory-text').textContent = text;
+            document.getElementById('victory-stars').textContent = `+${starsEarned} звёздочек!`;
+
+            const modal = document.getElementById('victory-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeVictoryModal() {
+            const modal = document.getElementById('victory-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        /* =========================================================================
+           5. ПЕРЕКЛЮЧЕНИЕ РЕЖИМОВ
+           ========================================================================= */
+        function updateTabsUI() {
+            const activeStyles = {
+                1: 'bg-rose-500 text-white border-rose-600',
+                2: 'bg-amber-400 text-slate-900 border-amber-500',
+                3: 'bg-sky-500 text-white border-sky-600',
+                4: 'bg-purple-500 text-white border-purple-600',
+                5: 'bg-emerald-500 text-white border-emerald-600'
+            };
+
+            for (let i = 1; i <= 5; i++) {
+                const tab = document.getElementById(`tab-${i}`);
+                const baseColSpan = i === 5 ? 'col-span-2 sm:col-span-1' : '';
+                if (i === state.currentMode) {
+                    tab.className = `mode-tab btn-3d rounded-2xl p-2.5 font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 border-2 ${baseColSpan} ${activeStyles[i]}`;
+                } else {
+                    tab.className = `mode-tab btn-3d rounded-2xl p-2.5 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 border-2 ${baseColSpan} bg-white text-slate-600 border-slate-200 hover:bg-slate-50`;
+                }
+            }
+        }
+
+        function switchMode(mode) {
+            initAudio();
+            playPopSound();
+            closeVictoryModal();
+            state.currentMode = mode;
+            updateTabsUI();
+
+            if (mode === 1) renderMode1(true);
+            if (mode === 2) initMode2();
+            if (mode === 3) initMode3();
+            if (mode === 4) initMode4();
+            if (mode === 5) initMode5();
+        }
+
+        function restartCurrentMode() {
+            switchMode(state.currentMode);
+        }
+
+        function nextMode() {
+            const next = state.currentMode < 5 ? state.currentMode + 1 : 1;
+            switchMode(next);
+        }
+
+        /* =========================================================================
+           РЕЖИМ 1: СЕМЕЙНЫЙ СЛОВАРИК (Изучаем и слушаем слова + подсказка 🇦🇲)
+           ========================================================================= */
+        function renderMode1(withIntroSpeech = false) {
+            const container = document.getElementById('game-container');
+            const currentCat = DICTIONARY_CATEGORIES[state.dictCategory];
+
+            // Общий прогресс изученных слов по всем трём разделам словаря
+            const allWordsCount = Object.values(DICTIONARY_CATEGORIES).reduce((acc, c) => acc + c.items.length, 0);
+            const heardCount = state.dictHeardWords.size;
+
+            if (withIntroSpeech) {
+                speakText('Семе́йный слова́рик! Нажима́й на ка́рточки, слу́шай слова́ и запомина́й ла́сковые фо́рмы!');
+            }
+
+            container.innerHTML = `
+                <div class="animate-pop flex flex-col gap-4 sm:gap-5">
+                    <!-- Шапка словарика и прогресс -->
+                    <div class="bg-gradient-to-r from-rose-50 via-amber-50 to-sky-50 rounded-3xl p-4 sm:p-5 border-2 border-rose-200 flex flex-col md:flex-row items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-black text-slate-800">📖 Семе́йный слова́рик</h2>
+                            <p class="text-sm sm:text-base font-bold text-slate-600 mt-1">
+                                Нажми́ на ка́рточку, что́бы услы́шать сло́во. Е́сли ну́жен перево́д — нажми́ <span class="text-rose-600 font-black">Подска́зка 🇦🇲</span>.
+                            </p>
+                        </div>
+
+                        <div class="w-full md:w-56 bg-white p-3 rounded-2xl border-2 border-rose-200 text-center shrink-0">
+                            <div class="text-xs font-extrabold text-slate-500 uppercase">Прослу́шано слов</div>
+                            <div class="text-xl font-black text-rose-600 my-0.5">${heardCount} из ${allWordsCount}</div>
+                            <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                                <div class="bg-rose-500 h-full transition-all duration-300" style="width: ${(heardCount / allWordsCount) * 100}%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Переключатель подтем из учебника -->
+                    <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+                        <button onclick="selectDictCategory('close')"
+                            class="btn-3d px-4 py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm border-2 transition-all ${state.dictCategory === 'close' ? 'bg-rose-500 text-white border-rose-600' : 'bg-white text-slate-700 border-slate-200'}">
+                            👨‍👩‍👧‍👦 Бли́зкая семья́ (14)
+                        </button>
+                        <button onclick="selectDictCategory('relatives')"
+                            class="btn-3d px-4 py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm border-2 transition-all ${state.dictCategory === 'relatives' ? 'bg-purple-500 text-white border-purple-600' : 'bg-white text-slate-700 border-slate-200'}">
+                            🌳 Я и моя́ родня́ (6)
+                        </button>
+                        <button onclick="selectDictCategory('adults_kids')"
+                            class="btn-3d px-4 py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm border-2 transition-all ${state.dictCategory === 'adults_kids' ? 'bg-amber-400 text-slate-900 border-amber-500' : 'bg-white text-slate-700 border-slate-200'}">
+                            🧸 Взро́слые и де́ти (5)
+                        </button>
+                    </div>
+
+                    <!-- Сетка карточек -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
+                        ${currentCat.items.map((item) => {
+                            const isHeard = state.dictHeardWords.has(item.word);
+                            const isHyOpen = state.dictRevealedHy.has(item.word);
+                            const safeWord = item.word.replace(/'/g, "\\'");
+
+                            return `
+                                <div class="rounded-3xl p-4 bg-gradient-to-b ${item.color} border-2 flex flex-col justify-between gap-3 shadow-sm relative transition-transform hover:-translate-y-0.5">
+                                    ${isHeard ? '<span class="absolute top-3 right-3 bg-white/90 rounded-full w-7 h-7 flex items-center justify-center text-sm shadow">⭐</span>' : ''}
+                                    
+                                    <!-- Верхняя кликабельная зона для озвучки слова -->
+                                    <button onclick="handleDictWordClick('${safeWord}')" class="text-center flex flex-col items-center gap-1.5 group focus:outline-none">
+                                        <div class="text-5xl sm:text-6xl my-1 group-hover:scale-110 transition-transform drop-shadow-sm">
+                                            ${item.emoji}
+                                        </div>
+                                        <div class="bg-white/95 w-full py-2 px-3 rounded-2xl shadow-sm border border-white">
+                                            <div class="text-lg sm:text-xl font-black text-slate-800 flex items-center justify-center gap-1.5">
+                                                <span>${item.word}</span>
+                                                <span class="text-sm text-sky-500">🔊</span>
+                                            </div>
+                                            <div class="text-xs font-extrabold text-rose-600 mt-1">
+                                                💕 Ла́сково: <span class="text-slate-700">${item.affectionate}</span>
+                                            </div>
+                                        </div>
+                                    </button>
+
+                                    <!-- Кнопка перевода-подсказки на армянский язык -->
+                                    <div class="w-full">
+                                        ${isHyOpen ? `
+                                            <button onclick="toggleDictHy('${safeWord}')"
+                                                class="w-full py-2 px-3 rounded-xl bg-amber-100 border-2 border-amber-300 text-amber-950 font-extrabold text-xs sm:text-sm text-center shadow-inner">
+                                                🇦🇲 ${item.hy}
+                                            </button>
+                                        ` : `
+                                            <button onclick="toggleDictHy('${safeWord}')"
+                                                class="btn-3d w-full py-2 px-3 rounded-xl bg-white/90 hover:bg-white text-slate-700 font-extrabold text-xs sm:text-sm border border-slate-300 flex items-center justify-center gap-1.5">
+                                                <span>Подска́зка 🇦🇲</span>
+                                            </button>
+                                        `}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <!-- Кнопка перехода к викторине -->
+                    <div class="flex justify-center pt-2">
+                        <button onclick="switchMode(2)"
+                            class="btn-3d bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white font-black text-base sm:text-lg px-7 py-3.5 rounded-2xl border-2 border-orange-500 flex items-center gap-2">
+                            <span>Перейти́ к игре́ «Кто кому́ кто?»</span>
+                            <span>🚀</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectDictCategory(catKey) {
+            playPopSound();
+            state.dictCategory = catKey;
+            renderMode1(false);
+        }
+
+        function handleDictWordClick(word) {
+            playPopSound();
+            speakText(word, 0.96, 1.3);
+
+            if (!state.dictHeardWords.has(word)) {
+                state.dictHeardWords.add(word);
+                addStars(1);
+                renderMode1(false);
+
+                const allWordsCount = Object.values(DICTIONARY_CATEGORIES).reduce((acc, c) => acc + c.items.length, 0);
+                if (state.dictHeardWords.size === allWordsCount) {
+                    setTimeout(() => {
+                        showVictoryModal('Бра́во! Весь слова́рик изу́чен!', 'Ты прослу́шал все 25 слов о семье́ и родне́!', 5);
+                    }, 700);
+                }
+            }
+        }
+
+        function toggleDictHy(word) {
+            playPopSound();
+            if (state.dictRevealedHy.has(word)) {
+                state.dictRevealedHy.delete(word);
+            } else {
+                state.dictRevealedHy.add(word);
+            }
+            renderMode1(false);
+        }
+
+        /* =========================================================================
+           РЕЖИМ 2: КТО КОМУ КТО? (Загадки о родне со стр. 71, 72, 74, 77)
+           ========================================================================= */
+        function initMode2() {
+            state.quizQueue = shuffleArray(QUIZ_QUESTIONS);
+            state.quizIndex = 0;
+            state.quizAnswered = false;
+            state.quizSelectedOption = null;
+            state.quizShowHy = false;
+            renderMode2(true);
+        }
+
+        function renderMode2(speakQuestion = false) {
+            const container = document.getElementById('game-container');
+            const current = state.quizQueue[state.quizIndex];
+            const total = state.quizQueue.length;
+
+            if (speakQuestion) {
+                speakText(current.question);
+            }
+
+            // Перемешиваем варианты один раз для текущего вопроса
+            if (!current._shuffledOptions) {
+                current._shuffledOptions = shuffleArray(current.options);
+            }
+
+            container.innerHTML = `
+                <div class="animate-pop flex flex-col justify-between h-full gap-5">
+                    <!-- Шапка викторины -->
+                    <div class="bg-amber-50 rounded-3xl p-4 sm:p-5 border-2 border-amber-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <button onclick="speakText('${current.question.replace(/'/g, "\\'")}')"
+                                class="btn-3d w-12 h-12 rounded-2xl bg-amber-400 text-slate-900 flex items-center justify-center text-2xl border-2 border-amber-500 shrink-0">
+                                🔊
+                            </button>
+                            <div>
+                                <h2 class="text-xl sm:text-2xl font-black text-slate-800">❓ Кто кому́ кто? (Зага́дки о родне́)</h2>
+                                <p class="text-sm sm:text-base font-bold text-slate-600">Прочита́й и́ли послу́шай вопро́с и вы́бери пра́вильный отве́т</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white px-4 py-2 rounded-2xl border-2 border-amber-200 shrink-0">
+                            <span class="text-sm font-extrabold text-slate-500">Вопро́с: </span>
+                            <span class="text-xl font-black text-amber-600">${state.quizIndex + 1} из ${total}</span>
+                        </div>
+                    </div>
+
+                    <!-- Карточка с вопросом -->
+                    <div class="bg-gradient-to-b from-white to-amber-50/40 rounded-3xl p-5 sm:p-7 border-4 border-amber-200 text-center max-w-3xl mx-auto w-full shadow-sm">
+                        <div class="text-5xl sm:text-6xl mb-3">${current.emoji}</div>
+                        <h3 class="text-xl sm:text-2xl font-black text-slate-800 leading-snug">
+                            ${current.question}
+                        </h3>
+
+                        <!-- Кнопка армянской подсказки -->
+                        <div class="mt-3 flex justify-center">
+                            ${state.quizShowHy ? `
+                                <div class="bg-amber-100 border-2 border-amber-300 text-amber-950 font-extrabold text-sm sm:text-base px-4 py-1.5 rounded-2xl">
+                                    🇦🇲 ${current.hyHint}
+                                </div>
+                            ` : `
+                                <button onclick="toggleQuizHy()"
+                                    class="btn-3d bg-white hover:bg-amber-50 text-slate-700 font-extrabold text-xs sm:text-sm px-4 py-1.5 rounded-xl border border-slate-300">
+                                    Подска́зка 🇦🇲
+                                </button>
+                            `}
+                        </div>
+
+                        <!-- Варианты ответов -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mt-6">
+                            ${current._shuffledOptions.map((opt) => {
+                                let btnStyle = 'bg-white border-slate-300 hover:border-amber-400 text-slate-800';
+                                let icon = '';
+
+                                if (state.quizAnswered) {
+                                    if (opt === current.correct) {
+                                        btnStyle = 'bg-emerald-100 border-emerald-500 text-emerald-900 ring-4 ring-emerald-200';
+                                        icon = '✅ ';
+                                    } else if (opt === state.quizSelectedOption) {
+                                        btnStyle = 'bg-rose-100 border-rose-400 text-rose-800 opacity-75';
+                                        icon = '❌ ';
+                                    } else {
+                                        btnStyle = 'bg-slate-50 border-slate-200 text-slate-400 opacity-60';
+                                    }
+                                }
+
+                                const safeOpt = opt.replace(/'/g, "\\'");
+                                return `
+                                    <button onclick="handleQuizAnswer('${safeOpt}')" ${state.quizAnswered ? 'disabled' : ''}
+                                        class="btn-3d rounded-2xl p-4 border-4 ${btnStyle} font-black text-base sm:text-lg text-center transition-all">
+                                        ${icon}${opt}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <!-- Пояснение после ответа -->
+                        ${state.quizAnswered ? `
+                            <div class="mt-5 bg-emerald-50 border-2 border-emerald-300 text-emerald-900 p-3.5 rounded-2xl font-extrabold text-sm sm:text-base animate-pop">
+                                💡 ${current.explanation}
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <!-- Нижняя кнопка перехода дальше -->
+                    <div class="h-14 flex items-center justify-center">
+                        ${state.quizAnswered ? `
+                            <button onclick="nextQuizQuestion()"
+                                class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-black text-base sm:text-lg px-8 py-3 rounded-2xl border-2 border-emerald-600 animate-pop">
+                                ${state.quizIndex + 1 < total ? 'Сле́дующий вопро́с ➡️' : 'Заверши́ть виктори́ну 🏆'}
+                            </button>
+                        ` : `
+                            <p class="text-xs sm:text-sm font-bold text-slate-400">Вы́бери оди́н из четырёх вариа́нтов отве́та</p>
+                        `}
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleQuizHy() {
+            playPopSound();
+            state.quizShowHy = true;
+            renderMode2(false);
+        }
+
+        function handleQuizAnswer(selected) {
+            if (state.quizAnswered) return;
+            const current = state.quizQueue[state.quizIndex];
+
+            if (selected === current.correct) {
+                state.quizAnswered = true;
+                state.quizSelectedOption = selected;
+                addStars(2);
+                playSuccessSound();
+                speakText('Молоде́ц! ' + current.explanation, 1.0, 1.32);
+                showToast('⭐ Верно! +2 звёздочки!', 'success');
+                renderMode2(false);
+            } else {
+                playGentleErrorSound();
+                speakText('Поду́май ещё ра́з! Попробу́й друго́й отве́т.', 0.96, 1.25);
+                showToast('🤔 Несовсе́м так! Попробу́й ещё раз!', 'warning');
+            }
+        }
+
+        function nextQuizQuestion() {
+            playPopSound();
+            if (state.quizIndex + 1 < state.quizQueue.length) {
+                state.quizIndex++;
+                state.quizAnswered = false;
+                state.quizSelectedOption = null;
+                state.quizShowHy = false;
+                renderMode2(true);
+            } else {
+                // Сбрасываем кэш перемешивания при завершении
+                state.quizQueue.forEach(q => delete q._shuffledOptions);
+                showVictoryModal('Отли́чно! Все зага́дки разга́даны!', 'Ты прекра́сно разбира́ешься в ро́дственных отноше́ниях!', 4);
+            }
+        }
+
+        /* =========================================================================
+           РЕЖИМ 3: НАЙДИ ПАРУ (Упражнение 7, стр. 72 — 2 раунда по 5 пар)
+           ========================================================================= */
+        function initMode3() {
+            state.matchBatchIndex = 0;
+            setupMatchBatch(0);
+            speakText('На́йди па́ру к ка́ждому сло́ву! Наприме́р: ма́ма — па́па.');
+            renderMode3();
+        }
+
+        function setupMatchBatch(batchIdx) {
+            const slice = batchIdx === 0 ? MATCH_PAIRS.slice(0, 5) : MATCH_PAIRS.slice(5, 10);
+            state.matchLeftItems = shuffleArray(slice.map(p => ({ id: p.id, text: p.left, emoji: p.leftEmoji })));
+            state.matchRightItems = shuffleArray(slice.map(p => ({ id: p.id, text: p.right, emoji: p.rightEmoji })));
+            state.matchSelectedLeft = null;
+            state.matchSelectedRight = null;
+            state.matchSolvedIds = new Set();
+        }
+
+        function renderMode3() {
+            const container = document.getElementById('game-container');
+            const totalBatches = 2;
+
+            container.innerHTML = `
+                <div class="animate-pop flex flex-col justify-between h-full gap-5">
+                    <!-- Шапка задания -->
+                    <div class="bg-sky-50 rounded-3xl p-4 sm:p-5 border-2 border-sky-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <button onclick="speakText('На́йди па́ру к ка́ждому сло́ву! Нажми́ сло́во сле́ва, а пото́м его́ па́ру спра́ва.')"
+                                class="btn-3d w-12 h-12 rounded-2xl bg-sky-500 text-white flex items-center justify-center text-2xl border-2 border-sky-600 shrink-0">
+                                🔊
+                            </button>
+                            <div>
+                                <h2 class="text-xl sm:text-2xl font-black text-slate-800">🧩 На́йди па́ру (Упражне́ние 7, стр. 72)</h2>
+                                <p class="text-sm sm:text-base font-bold text-slate-600">Образе́ц: <span class="text-sky-700 font-black">ма́ма — па́па</span>. Соедини́ слова́ в две коло́нки!</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white px-4 py-2 rounded-2xl border-2 border-sky-200 shrink-0">
+                            <span class="text-sm font-extrabold text-slate-500">Ра́унд: </span>
+                            <span class="text-xl font-black text-sky-600">${state.matchBatchIndex + 1} из ${totalBatches}</span>
+                        </div>
+                    </div>
+
+                    <!-- Две колонки для сопоставления -->
+                    <div class="grid grid-cols-2 gap-3 sm:gap-8 max-w-3xl mx-auto w-full my-auto">
+                        <!-- Левая колонка -->
+                        <div class="flex flex-col gap-3">
+                            <div class="text-center text-xs sm:text-sm font-black uppercase tracking-wider text-rose-600 bg-rose-50 py-1.5 rounded-xl border border-rose-200">
+                                Сло́во 1
+                            </div>
+                            ${state.matchLeftItems.map(item => {
+                                const isSolved = state.matchSolvedIds.has(item.id);
+                                const isSelected = state.matchSelectedLeft === item.id;
+
+                                let style = 'bg-white border-slate-300 hover:border-sky-400 text-slate-800';
+                                if (isSolved) style = 'bg-emerald-100 border-emerald-500 text-emerald-900 opacity-85';
+                                else if (isSelected) style = 'bg-sky-100 border-sky-500 text-sky-900 ring-4 ring-sky-200 scale-[1.02]';
+
+                                return `
+                                    <button onclick="selectMatchLeft(${item.id}, '${item.text}')" ${isSolved ? 'disabled' : ''}
+                                        class="btn-3d rounded-2xl p-3.5 sm:p-4 border-4 ${style} font-black text-base sm:text-xl flex items-center justify-center gap-2 transition-all">
+                                        <span class="text-2xl sm:text-3xl">${item.emoji}</span>
+                                        <span>${item.text}</span>
+                                        ${isSolved ? '<span class="ml-auto text-emerald-600">✓</span>' : ''}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <!-- Правая колонка -->
+                        <div class="flex flex-col gap-3">
+                            <div class="text-center text-xs sm:text-sm font-black uppercase tracking-wider text-blue-600 bg-blue-50 py-1.5 rounded-xl border border-blue-200">
+                                Па́ра
+                            </div>
+                            ${state.matchRightItems.map(item => {
+                                const isSolved = state.matchSolvedIds.has(item.id);
+                                const isSelected = state.matchSelectedRight === item.id;
+
+                                let style = 'bg-white border-slate-300 hover:border-sky-400 text-slate-800';
+                                if (isSolved) style = 'bg-emerald-100 border-emerald-500 text-emerald-900 opacity-85';
+                                else if (isSelected) style = 'bg-sky-100 border-sky-500 text-sky-900 ring-4 ring-sky-200 scale-[1.02]';
+
+                                return `
+                                    <button onclick="selectMatchRight(${item.id}, '${item.text}')" ${isSolved ? 'disabled' : ''}
+                                        class="btn-3d rounded-2xl p-3.5 sm:p-4 border-4 ${style} font-black text-base sm:text-xl flex items-center justify-center gap-2 transition-all">
+                                        <span class="text-2xl sm:text-3xl">${item.emoji}</span>
+                                        <span>${item.text}</span>
+                                        ${isSolved ? '<span class="ml-auto text-emerald-600">✓</span>' : ''}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <div class="text-center text-xs sm:text-sm font-bold text-slate-500">
+                        Собрано́ пар в ра́унде: <span class="text-emerald-600 font-black">${state.matchSolvedIds.size} из 5</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectMatchLeft(id, text) {
+            if (state.matchSolvedIds.has(id)) return;
+            playPopSound();
+            speakText(text, 0.98, 1.3);
+            state.matchSelectedLeft = id;
+            checkMatchPair();
+            renderMode3();
+        }
+
+        function selectMatchRight(id, text) {
+            if (state.matchSolvedIds.has(id)) return;
+            playPopSound();
+            speakText(text, 0.98, 1.3);
+            state.matchSelectedRight = id;
+            checkMatchPair();
+            renderMode3();
+        }
+
+        function checkMatchPair() {
+            if (state.matchSelectedLeft === null || state.matchSelectedRight === null) return;
+
+            if (state.matchSelectedLeft === state.matchSelectedRight) {
+                const pairObj = MATCH_PAIRS.find(p => p.id === state.matchSelectedLeft);
+                state.matchSolvedIds.add(state.matchSelectedLeft);
+                state.matchSelectedLeft = null;
+                state.matchSelectedRight = null;
+
+                addStars(1);
+                playSuccessSound();
+                if (pairObj) {
+                    speakText(`Отли́чно! ${pairObj.left} — ${pairObj.right}!`, 1.02, 1.34);
+                    showToast(`⭐ Па́ра найдена́: ${pairObj.left} — ${pairObj.right}!`, 'success');
+                }
+
+                // Проверяем окончание текущего раунда (5 пар)
+                if (state.matchSolvedIds.size === 5) {
+                    if (state.matchBatchIndex === 0) {
+                        setTimeout(() => {
+                            showToast('🎉 Пе́рвый ра́унд про́йден! Перехо́дим ко второ́му!', 'info');
+                            state.matchBatchIndex = 1;
+                            setupMatchBatch(1);
+                            renderMode3();
+                        }, 1100);
+                    } else {
+                        setTimeout(() => {
+                            showVictoryModal('Ура́! Все 10 пар со́браны!', 'Ты отли́чно зна́ешь парны́е слова́!', 4);
+                        }, 900);
+                    }
+                }
+            } else {
+                playGentleErrorSound();
+                speakText('Э́ти слова́ не составля́ют па́ру. Попробу́й ещё раз!', 0.96, 1.25);
+                showToast('🤔 Не та па́ра! Попробу́й ещё раз!', 'warning');
+                state.matchSelectedLeft = null;
+                state.matchSelectedRight = null;
+            }
+        }
+
+        /* =========================================================================
+           РЕЖИМ 4: ОН, ОНА ИЛИ ОНИ? (Упражнения 14-15, стр. 78)
+           ========================================================================= */
+        function initMode4() {
+            // Обязательно включаем слова-исключения (па́па, де́душка, дя́дя) и добавляем остальные слова из упр. 15
+            const exceptions = GENDER_WORDS.filter(w => w.isException);
+            const others = shuffleArray(GENDER_WORDS.filter(w => !w.isException)).slice(0, 9);
+            state.genderQueue = shuffleArray([...exceptions, ...others]);
+            state.genderIndex = 0;
+            state.genderSolvedCount = 0;
+            state.genderLastNote = '';
+
+            speakText('Замени́ слова́ слова́ми: он, она́ и́ли они́! Будь внима́телен со слова́ми па́па, де́душка и дя́дя!');
+            renderMode4();
+        }
+
+        function renderMode4() {
+            const container = document.getElementById('game-container');
+            const current = state.genderQueue[state.genderIndex];
+            const total = state.genderQueue.length;
+
+            container.innerHTML = `
+                <div class="animate-pop flex flex-col justify-between h-full gap-5">
+                    <!-- Шапка задания -->
+                    <div class="bg-purple-50 rounded-3xl p-4 sm:p-5 border-2 border-purple-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <button onclick="speakText('${current.word}')"
+                                class="btn-3d w-12 h-12 rounded-2xl bg-purple-500 text-white flex items-center justify-center text-2xl border-2 border-purple-600 shrink-0">
+                                🔊
+                            </button>
+                            <div>
+                                <h2 class="text-xl sm:text-2xl font-black text-slate-800">🏠 Он, она́ и́ли они́? (Упражне́ния 14–15, стр. 78)</h2>
+                                <p class="text-sm sm:text-base font-bold text-slate-600">Образе́ц: <span class="text-purple-700 font-black">Ма́ма — она́</span>. Вы́бери пра́вильный до́мик!</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white px-4 py-2 rounded-2xl border-2 border-purple-200 shrink-0">
+                            <span class="text-sm font-extrabold text-slate-500">Сло́во: </span>
+                            <span class="text-xl font-black text-purple-600">${state.genderIndex + 1} из ${total}</span>
+                        </div>
+                    </div>
+
+                    <!-- Карточка текущего слова -->
+                    <div class="flex flex-col items-center justify-center my-auto gap-4">
+                        <button onclick="speakText('${current.word}', 0.96, 1.3)"
+                            class="btn-3d bg-gradient-to-b from-white to-purple-50/70 border-4 border-purple-300 rounded-3xl px-8 py-5 sm:px-12 sm:py-6 flex flex-col items-center gap-2 shadow-md group">
+                            <span class="text-6xl sm:text-7xl group-hover:scale-105 transition-transform">${current.emoji}</span>
+                            <span class="text-3xl sm:text-4xl font-black text-slate-800 mt-1">${current.word}</span>
+                            <span class="text-xs font-extrabold text-purple-600 flex items-center gap-1">
+                                🔊 Нажми́, что́бы послу́шать сло́во
+                            </span>
+                        </button>
+
+                        <!-- Грамматическая подсказка из предыдущего хода (особенно для па́па, де́душка, дя́дя) -->
+                        ${state.genderLastNote ? `
+                            <div class="bg-amber-50 border-2 border-amber-300 text-amber-950 px-4 py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm max-w-xl text-center animate-pop">
+                                💡 ${state.genderLastNote}
+                            </div>
+                        ` : ''}
+
+                        <!-- Три домика / корзинки: ОН, ОНА́, ОНИ́ -->
+                        <div class="grid grid-cols-3 gap-3 sm:gap-5 w-full max-w-2xl mt-2">
+                            <button onclick="handleGenderChoice('он')" id="gender-btn-он"
+                                class="btn-3d rounded-3xl p-4 sm:p-6 bg-gradient-to-b from-sky-100 to-blue-200 border-4 border-blue-400 hover:border-blue-600 flex flex-col items-center gap-1.5">
+                                <span class="text-3xl sm:text-4xl">👦</span>
+                                <span class="text-2xl sm:text-3xl font-black text-blue-800">ОН</span>
+                                <span class="text-[11px] sm:text-xs font-extrabold text-blue-700 text-center">сын, брат, па́па, де́душка</span>
+                            </button>
+
+                            <button onclick="handleGenderChoice('она')" id="gender-btn-она"
+                                class="btn-3d rounded-3xl p-4 sm:p-6 bg-gradient-to-b from-rose-100 to-pink-200 border-4 border-pink-400 hover:border-pink-600 flex flex-col items-center gap-1.5">
+                                <span class="text-3xl sm:text-4xl">👧</span>
+                                <span class="text-2xl sm:text-3xl font-black text-pink-800">ОНА́</span>
+                                <span class="text-[11px] sm:text-xs font-extrabold text-pink-700 text-center">ма́ма, сестра́, дочь, тётя</span>
+                            </button>
+
+                            <button onclick="handleGenderChoice('они')" id="gender-btn-они"
+                                class="btn-3d rounded-3xl p-4 sm:p-6 bg-gradient-to-b from-amber-100 to-yellow-200 border-4 border-amber-400 hover:border-amber-600 flex flex-col items-center gap-1.5">
+                                <span class="text-3xl sm:text-4xl">👨‍👩‍👧‍👦</span>
+                                <span class="text-2xl sm:text-3xl font-black text-amber-900">ОНИ́</span>
+                                <span class="text-[11px] sm:text-xs font-extrabold text-amber-800 text-center">роди́тели, де́ти, вну́ки</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="text-center text-xs sm:text-sm font-bold text-slate-500">
+                        По́мни пра́вило из уче́бника (стр. 78): <span class="text-blue-700 font-black">па́па, де́душка, дя́дя — э́то ОН!</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleGenderChoice(chosen) {
+            const current = state.genderQueue[state.genderIndex];
+
+            if (chosen === current.category) {
+                addStars(1);
+                playSuccessSound();
+                state.genderLastNote = current.note;
+
+                if (current.isException) {
+                    speakText(`У́мница! ${current.word} — э́то он! Хоть и ока́нчивается на а, э́то мужско́й род!`, 1.0, 1.32);
+                    showToast(`🌟 ${current.note}`, 'success');
+                } else {
+                    speakText(`Ве́рно! ${current.word} — э́то ${chosen === 'она' ? 'она́' : chosen === 'они' ? 'они́' : 'он'}!`, 1.02, 1.34);
+                    showToast(`⭐ Прави́льно: ${current.word} — ${chosen === 'она' ? 'она́' : chosen === 'они' ? 'они́' : 'он'}!`, 'success');
+                }
+
+                if (state.genderIndex + 1 < state.genderQueue.length) {
+                    state.genderIndex++;
+                    renderMode4();
+                } else {
+                    setTimeout(() => {
+                        showVictoryModal('Блестя́ще! Грамма́тика на «пять»!', 'Ты безоши́бочно определи́л он, она́ и они́!', 5);
+                    }, 700);
+                }
+            } else {
+                playGentleErrorSound();
+                const btn = document.getElementById(`gender-btn-${chosen}`);
+                if (btn) {
+                    btn.classList.remove('animate-shake');
+                    void btn.offsetWidth;
+                    btn.classList.add('animate-shake');
+                }
+
+                if (current.isException && chosen === 'она') {
+                    speakText(`Осторо́жно, лову́шка! Сло́во ${current.word} ока́нчивается на а, но э́то мужчи́на — зна́чит ОН!`, 0.96, 1.28);
+                    showToast(`💡 Лову́шка уче́бника! «${current.word}» ока́нчивается на -а, но э́то ОН!`, 'warning');
+                } else {
+                    speakText(`Поду́май ещё раз! Кто и́ли что э́то: ${current.word}?`, 0.96, 1.25);
+                    showToast('🤔 Попробу́й друго́й до́мик!', 'warning');
+                }
+            }
+        }
+
+        /* =========================================================================
+           РЕЖИМ 5: ВЗРОСЛЫЕ И ДЕТИ + СОБЕРИ ФРАЗУ ИЗ УЧЕБНИКА
+           ========================================================================= */
+        function initMode5() {
+            state.mode5SubStage = 'A';
+            state.akQueue = shuffleArray(ADULTS_KIDS_POOL).slice(0, 8);
+            state.akIndex = 0;
+
+            state.sentenceIndex = 0;
+            setupSentencePuzzle(0);
+
+            speakText('Эта́п пя́тый! Снача́ла распредели́ слова́ в две гру́ппы: взро́слые и де́ти!');
+            renderMode5();
+        }
+
+        function setupSentencePuzzle(idx) {
+            const puz = SENTENCE_PUZZLES[idx];
+            state.sentencePool = shuffleArray(puz.words.map((w, i) => ({ id: i, text: w, used: false })));
+            state.sentenceBuilt = [];
+            state.sentenceCompleted = false;
+        }
+
+        function renderMode5() {
+            const container = document.getElementById('game-container');
+
+            if (state.mode5SubStage === 'A') {
+                // Раунд А: Взрослые и дети (Упр. 12-13, стр. 77-78)
+                const current = state.akQueue[state.akIndex];
+                const total = state.akQueue.length;
+
+                container.innerHTML = `
+                    <div class="animate-pop flex flex-col justify-between h-full gap-5">
+                        <div class="bg-emerald-50 rounded-3xl p-4 sm:p-5 border-2 border-emerald-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <button onclick="speakText('${current.word}')"
+                                    class="btn-3d w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-2xl border-2 border-emerald-600 shrink-0">
+                                    🔊
+                                </button>
+                                <div>
+                                    <h2 class="text-xl sm:text-2xl font-black text-slate-800">🎯 Ра́унд 1: Взро́слые и де́ти (Стр. 77)</h2>
+                                    <p class="text-sm sm:text-base font-bold text-slate-600">Определи́, к како́й гру́ппе отно́сится сло́во!</p>
+                                </div>
+                            </div>
+
+                            <div class="bg-white px-4 py-2 rounded-2xl border-2 border-emerald-200 shrink-0">
+                                <span class="text-sm font-extrabold text-slate-500">Ка́рточка: </span>
+                                <span class="text-xl font-black text-emerald-600">${state.akIndex + 1} из ${total}</span>
+                            </div>
+                        </div>
+
+                        <!-- Карточка персонажа -->
+                        <div class="flex flex-col items-center justify-center my-auto gap-5">
+                            <button onclick="speakText('${current.word}', 0.96, 1.3)"
+                                class="btn-3d bg-gradient-to-b from-white to-emerald-50 border-4 border-emerald-300 rounded-3xl px-10 py-6 flex flex-col items-center gap-2 shadow-md">
+                                <span class="text-7xl sm:text-8xl">${current.emoji}</span>
+                                <span class="text-3xl sm:text-4xl font-black text-slate-800 mt-1">${current.word}</span>
+                                <span class="text-xs font-extrabold text-emerald-600">🔊 Нажми́, что́бы послу́шать</span>
+                            </button>
+
+                            <!-- Две кнопки-корзины -->
+                            <div class="grid grid-cols-2 gap-4 sm:gap-6 w-full max-w-xl">
+                                <button onclick="handleAKChoice('adults')" id="ak-btn-adults"
+                                    class="btn-3d rounded-3xl p-5 sm:p-6 bg-gradient-to-b from-indigo-100 to-blue-200 border-4 border-indigo-400 hover:border-indigo-600 flex flex-col items-center gap-2">
+                                    <span class="text-4xl sm:text-5xl">👨‍👩‍👵👴</span>
+                                    <span class="text-xl sm:text-2xl font-black text-indigo-900">Взро́слые</span>
+                                    <span class="text-xs font-bold text-indigo-700">мужчи́ны и же́нщины</span>
+                                </button>
+
+                                <button onclick="handleAKChoice('kids')" id="ak-btn-kids"
+                                    class="btn-3d rounded-3xl p-5 sm:p-6 bg-gradient-to-b from-amber-100 to-orange-200 border-4 border-orange-400 hover:border-orange-600 flex flex-col items-center gap-2">
+                                    <span class="text-4xl sm:text-5xl">👧👦🧸</span>
+                                    <span class="text-xl sm:text-2xl font-black text-orange-900">Де́ти</span>
+                                    <span class="text-xs font-bold text-orange-800">ма́льчики и де́вочки</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="text-center text-xs sm:text-sm font-bold text-slate-400">
+                            По́сле э́того ра́унда мы соберём скорогово́рку и стихотворе́ние из уче́бника!
+                        </div>
+                    </div>
+                `;
+            } else {
+                // Раунд Б: Собери предложение и скороговорку из учебника (Упр. 8 и 11)
+                const puz = SENTENCE_PUZZLES[state.sentenceIndex];
+                const totalPuzzles = SENTENCE_PUZZLES.length;
+
+                container.innerHTML = `
+                    <div class="animate-pop flex flex-col justify-between h-full gap-5">
+                        <div class="bg-emerald-50 rounded-3xl p-4 sm:p-5 border-2 border-emerald-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <button onclick="speakText('${puz.fullText.replace(/'/g, "\\'")}')"
+                                    class="btn-3d w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-2xl border-2 border-emerald-600 shrink-0">
+                                    🔊
+                                </button>
+                                <div>
+                                    <h2 class="text-lg sm:text-2xl font-black text-slate-800">✍️ Ра́унд 2: ${puz.title}</h2>
+                                    <p class="text-xs sm:text-base font-bold text-slate-600">Нажима́й на слова́ по поря́дку, что́бы собра́ть фра́зу!</p>
+                                </div>
+                            </div>
+
+                            <div class="bg-white px-4 py-2 rounded-2xl border-2 border-emerald-200 shrink-0">
+                                <span class="text-sm font-extrabold text-slate-500">Фра́за: </span>
+                                <span class="text-xl font-black text-emerald-600">${state.sentenceIndex + 1} из ${totalPuzzles}</span>
+                            </div>
+                        </div>
+
+                        <!-- Армянский перевод-подсказка -->
+                        <div class="text-center">
+                            <span class="inline-block bg-amber-100 border border-amber-300 text-amber-950 font-extrabold text-xs sm:text-sm px-4 py-1.5 rounded-2xl">
+                                🇦🇲 ${puz.hyHint}
+                            </span>
+                        </div>
+
+                        <!-- Поле сборки предложения -->
+                        <div class="bg-slate-50 border-4 border-dashed ${state.sentenceCompleted ? 'border-emerald-500 bg-emerald-50/60' : 'border-emerald-300'} rounded-3xl p-4 sm:p-6 min-h-[110px] flex flex-wrap items-center justify-center gap-2.5 max-w-4xl mx-auto w-full transition-colors">
+                            ${state.sentenceBuilt.length === 0 ? `
+                                <span class="text-slate-400 font-extrabold text-base sm:text-lg">👇 Нажима́й на слова́ сни́зу, что́бы поста́вить их сюда́...</span>
+                            ` : state.sentenceBuilt.map((item, idx) => `
+                                <button onclick="removeSentenceWord(${idx})" ${state.sentenceCompleted ? 'disabled' : ''}
+                                    class="btn-3d bg-white border-2 border-emerald-400 text-slate-800 font-black text-lg sm:text-2xl px-4 py-2 rounded-2xl shadow-sm animate-pop">
+                                    ${item.text}
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        <!-- Банк перепутанных слов -->
+                        <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 max-w-4xl mx-auto">
+                            ${state.sentencePool.map((item) => `
+                                <button onclick="pickSentenceWord(${item.id})" ${item.used || state.sentenceCompleted ? 'disabled' : ''}
+                                    class="btn-3d rounded-2xl px-4 py-2.5 sm:px-5 sm:py-3 font-black text-base sm:text-xl border-2 transition-all ${item.used ? 'bg-slate-100 border-slate-200 text-slate-300 opacity-40' : 'bg-gradient-to-b from-white to-sky-50 border-sky-300 hover:border-sky-500 text-slate-800'}">
+                                    ${item.text}
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        <!-- Нижняя панель кнопок -->
+                        <div class="h-14 flex items-center justify-center gap-3">
+                            ${state.sentenceCompleted ? `
+                                <button onclick="nextSentencePuzzle()"
+                                    class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-black text-base sm:text-lg px-8 py-3 rounded-2xl border-2 border-emerald-600 animate-pop">
+                                    ${state.sentenceIndex + 1 < totalPuzzles ? 'Сле́дующая фра́за ➡️' : 'Заверши́ть всю игру́ 🏆'}
+                                </button>
+                            ` : `
+                                <button onclick="resetCurrentSentence()"
+                                    class="btn-3d bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold px-5 py-2.5 rounded-2xl border-2 border-slate-300 text-sm">
+                                    🔄 Очи́стить
+                                </button>
+                                <button onclick="speakText('${puz.fullText.replace(/'/g, "\\'")}', 0.85, 1.25)"
+                                    class="btn-3d bg-sky-100 hover:bg-sky-200 text-sky-800 font-extrabold px-5 py-2.5 rounded-2xl border-2 border-sky-300 text-sm">
+                                    🔊 Послу́шать подска́зку
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function handleAKChoice(group) {
+            const current = state.akQueue[state.akIndex];
+            if (group === current.group) {
+                addStars(1);
+                playSuccessSound();
+                const label = group === 'adults' ? 'взро́слые' : 'де́ти';
+                speakText(`Ве́рно! ${current.word} — э́то ${label}!`, 1.02, 1.34);
+                showToast(`⭐ Прави́льно! «${current.word}» — ${label}!`, 'success');
+
+                if (state.akIndex + 1 < state.akQueue.length) {
+                    state.akIndex++;
+                    renderMode5();
+                } else {
+                    // Переходим к Раунду Б (сборка предложений)
+                    setTimeout(() => {
+                        state.mode5SubStage = 'B';
+                        setupSentencePuzzle(0);
+                        speakText('Отли́чно! А тепе́рь собери́ стро́чки из уче́бника: Ма́ма, па́па, брат и я — на́ша дру́жная семья́!');
+                        renderMode5();
+                    }, 900);
+                }
+            } else {
+                playGentleErrorSound();
+                const btn = document.getElementById(`ak-btn-${group}`);
+                if (btn) {
+                    btn.classList.remove('animate-shake');
+                    void btn.offsetWidth;
+                    btn.classList.add('animate-shake');
+                }
+                speakText(`Поду́май ещё раз! ${current.word} — э́то взро́слый и́ли ребёнок?`, 0.96, 1.25);
+                showToast('🤔 Попробу́й другу́ю корзи́нку!', 'warning');
+            }
+        }
+
+        function pickSentenceWord(wordId) {
+            if (state.sentenceCompleted) return;
+            const puz = SENTENCE_PUZZLES[state.sentenceIndex];
+            const item = state.sentencePool.find(w => w.id === wordId);
+            if (!item || item.used) return;
+
+            const expectedWord = puz.words[state.sentenceBuilt.length];
+            if (item.text === expectedWord) {
+                playPopSound();
+                speakText(item.text, 1.0, 1.32);
+                item.used = true;
+                state.sentenceBuilt.push(item);
+
+                // Проверяем, собрана ли вся фраза
+                if (state.sentenceBuilt.length === puz.words.length) {
+                    state.sentenceCompleted = true;
+                    addStars(3);
+                    playSuccessSound();
+                    setTimeout(() => {
+                        speakText('Умница! ' + puz.fullText, 0.96, 1.32);
+                    }, 350);
+                    showToast('🌟 Фра́за со́брана пра́вильно! +3 звёздочки!', 'success');
+                }
+                renderMode5();
+            } else {
+                playGentleErrorSound();
+                speakText('Не то сло́во! Послу́шай подска́зку.', 0.96, 1.25);
+                showToast(`🤔 Сле́дующее сло́во начина́ется на «${expectedWord[0]}»`, 'warning');
+            }
+        }
+
+        function removeSentenceWord(builtIdx) {
+            if (state.sentenceCompleted) return;
+            playPopSound();
+            const removed = state.sentenceBuilt.splice(builtIdx);
+            removed.forEach(r => {
+                const orig = state.sentencePool.find(w => w.id === r.id);
+                if (orig) orig.used = false;
+            });
+            renderMode5();
+        }
+
+        function resetCurrentSentence() {
+            playPopSound();
+            setupSentencePuzzle(state.sentenceIndex);
+            renderMode5();
+        }
+
+        function nextSentencePuzzle() {
+            playPopSound();
+            if (state.sentenceIndex + 1 < SENTENCE_PUZZLES.length) {
+                state.sentenceIndex++;
+                setupSentencePuzzle(state.sentenceIndex);
+                const puz = SENTENCE_PUZZLES[state.sentenceIndex];
+                speakText('А тепе́рь скорогово́рка: ' + puz.fullText, 0.95, 1.3);
+                renderMode5();
+            } else {
+                showVictoryModal('Поздравля́ем! Ты чемпион!', 'Ты прошёл все зада́ния по те́ме «Родня́. Моя́ больша́я и дру́жная семья́»!', 5);
+            }
+        }
+
+        /* =========================================================================
+           6. СТАРТ ИГРЫ ПРИ ЗАГРУЗКЕ СТРАНИЦЫ
+           ========================================================================= */
+        window.onload = function () {
+            state.currentMode = 1;
+            updateTabsUI();
+            renderMode1(false);
+        };
+    </script>
+</body>
+</html>
